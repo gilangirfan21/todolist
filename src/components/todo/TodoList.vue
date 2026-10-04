@@ -12,6 +12,7 @@ const emit = defineEmits([
   'status-change',
   'edit',
   'delete',
+  'archive',
   'reorder',
   'add-subtask',
   'toggle-subtask',
@@ -50,6 +51,7 @@ const localTodos = computed({
         @status-change="(...args) => $emit('status-change', ...args)"
         @edit="$emit('edit', $event)"
         @delete="$emit('delete', $event)"
+        @archive="(...args) => $emit('archive', ...args)"
         @add-subtask="(...args) => $emit('add-subtask', ...args)"
         @toggle-subtask="$emit('toggle-subtask', $event)"
         @delete-subtask="$emit('delete-subtask', $event)"

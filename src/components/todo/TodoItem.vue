@@ -15,6 +15,7 @@ const emit = defineEmits([
   'status-change',
   'edit',
   'delete',
+  'archive',
   'add-subtask',
   'toggle-subtask',
   'delete-subtask',
@@ -168,6 +169,17 @@ function submitRename(subtask) {
         @click="toggleReview"
       >
         <BaseIcon name="eye" size="lg" />
+      </button>
+      <button
+        v-if="todo.status === 'done'"
+        type="button"
+        class="text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400"
+        :class="{ 'text-indigo-500 dark:text-indigo-400': todo.archived_at }"
+        :aria-label="todo.archived_at ? 'Unarchive' : 'Archive'"
+        :title="todo.archived_at ? 'Unarchive' : 'Archive'"
+        @click="$emit('archive', todo, !todo.archived_at)"
+      >
+        <BaseIcon name="archive-box" size="lg" />
       </button>
       <button
         type="button"

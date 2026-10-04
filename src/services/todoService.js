@@ -35,6 +35,11 @@ export async function deleteTodo(id) {
   if (error) throw error
 }
 
+export async function setTodosArchived(ids, archivedAt) {
+  const { error } = await supabase.from('todos').update({ archived_at: archivedAt }).in('id', ids)
+  if (error) throw error
+}
+
 export async function reorderTodos(items) {
   const results = await Promise.all(
     items.map(({ id, position }) => supabase.from('todos').update({ position }).eq('id', id)),

@@ -26,6 +26,7 @@ create table if not exists todos (
   category_id uuid references categories(id) on delete set null,
   weight smallint not null default 1 check (weight between 1 and 10),
   position integer not null default 0,
+  archived_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

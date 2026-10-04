@@ -109,7 +109,11 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
         class="w-full sm:w-auto"
         :model-value="filters.categoryId"
         label="Category"
-        :options="[{ value: 'all', label: 'All categories' }, ...categories.map((c) => ({ value: c.id, label: c.name }))]"
+        :options="[
+          { value: 'all', label: 'All categories' },
+          { value: 'none', label: 'No category' },
+          ...categories.map((c) => ({ value: c.id, label: c.name })),
+        ]"
         @update:model-value="update('categoryId', $event)"
       />
 

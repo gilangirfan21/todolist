@@ -11,6 +11,7 @@ import TodoForm from '../components/todo/TodoForm.vue'
 import BaseModal from '../components/ui/BaseModal.vue'
 import BaseButton from '../components/ui/BaseButton.vue'
 import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
+import BaseIcon from '../components/icons/BaseIcon.vue'
 import { useFilteredTodos } from '../composables/useFilteredTodos'
 
 const todoStore = useTodoStore()
@@ -45,10 +46,18 @@ watch(
   },
 )
 
-const filteredTodos = useFilteredTodos(() => todoStore.visibleTodos, filters)
+const showArchived = ref(false)
+const archivedCount = computed(() => todoStore.visibleTodos.filter((t) => t.archived_at).length)
 
-const isReorderable = computed(() => filters.value.sortBy === 'position' && filters.value.status === 'all')
-const showSplit = computed(() => filters.value.status === 'all')
+const filteredTodos = useFilteredTodos(
+  () => todoStore.visibleTodos.filter((t) => !!t.archived_at === showArchived.value),
+  filters,
+)
+
+const isReorderable = computed(
+  () => !showArchived.value && filters.value.sortBy === 'position' && filters.value.status === 'all',
+)
+const showSplit = computed(() => !showArchived.value && filters.value.status === 'all')
 const activeTodos = computed(() => filteredTodos.value.filter((t) => t.status === 'active'))
 const reviewTodos = computed(() => filteredTodos.value.filter((t) => t.status === 'review'))
 const doneTodos = computed(() => filteredTodos.value.filter((t) => t.status === 'done'))
@@ -76,6 +85,18 @@ async function handleSubmit(payload, subtaskTitles = []) {
     }
   }
   isModalOpen.value = false
+}
+
+function handleArchive(todo, archived) {
+  todoStore.setArchived([todo.id], archived)
+}
+
+function archiveAllDone() {
+  todoStore.setArchived(doneTodos.value.map((t) => t.id), true)
+}
+
+function unarchiveAllShown() {
+  todoStore.setArchived(filteredTodos.value.map((t) => t.id), false)
 }
 
 function handleAddSubtask(todo, title) {
@@ -110,8 +131,26 @@ const deleteMessage = computed(() =>
       <main class="space-y-4 p-4">
         <div class="flex flex-col gap-3">
           <TodoFilterBar v-model:filters="filters" :categories="categoryStore.visibleCategories" />
-          <div class="flex justify-end">
-            <BaseButton class="min-w-24" @click="openCreateModal">+ New</BaseButton>
+          <div class="flex items-center justify-between gap-3">
+            <BaseButton variant="secondary" @click="showArchived = !showArchived">
+              {{ showArchived ? '← Back to todos' : `Archived (${archivedCount})` }}
+            </BaseButton>
+            <BaseButton v-if="!showArchived" class="min-w-24" @click="openCreateModal">+ New</BaseButton>
+          </div>
+          <div v-if="showArchived && filteredTodos.length" class="flex items-center gap-3 pt-2">
+            <span class="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+            <span class="text-xs font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+              Archived ({{ filteredTodos.length }})
+            </span>
+            <span class="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+            <button
+              type="button"
+              class="flex items-center gap-1 text-xs text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
+              @click="unarchiveAllShown"
+            >
+              <BaseIcon name="archive-box" size="sm" />
+              Unarchive all
+            </button>
           </div>
         </div>
 
@@ -125,6 +164,7 @@ const deleteMessage = computed(() =>
             @status-change="todoStore.setStatus"
             @edit="openEditModal"
             @delete="handleDelete"
+            @archive="handleArchive"
             @reorder="todoStore.reorder"
             @add-subtask="handleAddSubtask"
             @toggle-subtask="subtaskStore.toggleSubtask"
@@ -147,6 +187,7 @@ const deleteMessage = computed(() =>
             @status-change="todoStore.setStatus"
             @edit="openEditModal"
             @delete="handleDelete"
+            @archive="handleArchive"
             @add-subtask="handleAddSubtask"
             @toggle-subtask="subtaskStore.toggleSubtask"
             @delete-subtask="(subtask) => subtaskStore.removeSubtask(subtask.id)"
@@ -159,6 +200,14 @@ const deleteMessage = computed(() =>
               Done ({{ doneTodos.length }})
             </span>
             <span class="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+            <button
+              type="button"
+              class="flex items-center gap-1 text-xs text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
+              @click="archiveAllDone"
+            >
+              <BaseIcon name="archive-box" size="sm" />
+              Archive all
+            </button>
           </div>
           <TodoList
             v-if="doneTodos.length"
@@ -168,6 +217,7 @@ const deleteMessage = computed(() =>
             @status-change="todoStore.setStatus"
             @edit="openEditModal"
             @delete="handleDelete"
+            @archive="handleArchive"
             @add-subtask="handleAddSubtask"
             @toggle-subtask="subtaskStore.toggleSubtask"
             @delete-subtask="(subtask) => subtaskStore.removeSubtask(subtask.id)"
@@ -183,6 +233,7 @@ const deleteMessage = computed(() =>
           @status-change="todoStore.setStatus"
           @edit="openEditModal"
           @delete="handleDelete"
+          @archive="handleArchive"
           @reorder="todoStore.reorder"
           @add-subtask="handleAddSubtask"
           @toggle-subtask="subtaskStore.toggleSubtask"

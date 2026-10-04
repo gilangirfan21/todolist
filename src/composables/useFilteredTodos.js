@@ -21,7 +21,9 @@ export function useFilteredTodos(getTodos, filters) {
     let result = getTodos().filter((t) => {
       if (filters.value.status !== 'all' && t.status !== filters.value.status) return false
       if (filters.value.priority !== 'all' && t.priority !== filters.value.priority) return false
-      if (filters.value.categoryId !== 'all' && t.category_id !== filters.value.categoryId) return false
+      const categoryId = filters.value.categoryId
+      if (categoryId === 'none' && t.category_id) return false
+      if (categoryId !== 'all' && categoryId !== 'none' && t.category_id !== categoryId) return false
       if (range) {
         if (!t.due_date || t.due_date < range.start || t.due_date > range.end) return false
       }

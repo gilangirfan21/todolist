@@ -57,7 +57,17 @@ export const useTodoStore = defineStore('todos', () => {
     const changes = { status }
     if (status === 'done') changes.completed_date = todayStr()
     else if (todo.status === 'done') changes.completed_date = null
+    // Archive only holds done todos; reopening one brings it back to the dashboard.
+    if (status !== 'done' && todo.archived_at) changes.archived_at = null
     await editTodo(todo.id, changes)
+  }
+
+  async function setArchived(ids, archived) {
+    if (!ids.length) return
+    const archivedAt = archived ? new Date().toISOString() : null
+    await todoService.setTodosArchived(ids, archivedAt)
+    const idSet = new Set(ids)
+    todos.value = todos.value.map((t) => (idSet.has(t.id) ? { ...t, archived_at: archivedAt } : t))
   }
 
   async function reorder(orderedIds) {
@@ -69,5 +79,5 @@ export const useTodoStore = defineStore('todos', () => {
     await todoService.reorderTodos(items)
   }
 
-  return { todos, visibleTodos, loading, error, fetchTodos, addTodo, editTodo, removeTodo, setStatus, reorder }
+  return { todos, visibleTodos, loading, error, fetchTodos, addTodo, editTodo, removeTodo, setStatus, setArchived, reorder }
 })
