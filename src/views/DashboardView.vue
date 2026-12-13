@@ -139,7 +139,7 @@ const deleteMessage = computed(() =>
           </div>
           <div v-if="showArchived && filteredTodos.length" class="flex items-center gap-3 pt-2">
             <span class="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-            <span class="text-xs font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+            <span class="text-xs font-medium lowercase tracking-wide text-slate-400 dark:text-slate-500">
               Archived ({{ filteredTodos.length }})
             </span>
             <span class="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
@@ -157,6 +157,13 @@ const deleteMessage = computed(() =>
         <p v-if="todoStore.loading" class="text-sm text-slate-500 dark:text-slate-400">Loading todos…</p>
         <p v-else-if="todoStore.error" class="text-sm text-red-600 dark:text-red-400">{{ todoStore.error }}</p>
         <template v-else-if="showSplit">
+          <div class="flex items-center gap-3">
+            <span class="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+            <span class="text-xs font-medium lowercase tracking-wide text-slate-400 dark:text-slate-500">
+              Todo ({{ activeTodos.length }})
+            </span>
+            <span class="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+          </div>
           <TodoList
             :todos="activeTodos"
             :reorderable="isReorderable"
@@ -174,7 +181,7 @@ const deleteMessage = computed(() =>
           />
           <div v-if="reviewTodos.length" class="flex items-center gap-3 pt-2">
             <span class="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-            <span class="text-xs font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+            <span class="text-xs font-medium lowercase tracking-wide text-slate-400 dark:text-slate-500">
               Review ({{ reviewTodos.length }})
             </span>
             <span class="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
@@ -196,7 +203,7 @@ const deleteMessage = computed(() =>
           />
           <div v-if="doneTodos.length" class="flex items-center gap-3 pt-2">
             <span class="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-            <span class="text-xs font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+            <span class="text-xs font-medium lowercase tracking-wide text-slate-400 dark:text-slate-500">
               Done ({{ doneTodos.length }})
             </span>
             <span class="h-px flex-1 bg-slate-200 dark:bg-slate-800" />

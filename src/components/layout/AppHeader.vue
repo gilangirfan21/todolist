@@ -126,6 +126,13 @@ onBeforeUnmount(resetKnocks)
             >
               <BaseIcon name="document-text" size="sm" /> Report
             </RouterLink>
+            <RouterLink
+              :to="{ name: 'backup' }"
+              class="flex items-center gap-2 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-100 dark:text-white dark:hover:bg-slate-800"
+              @click="menuOpen = false"
+            >
+              <BaseIcon name="arrow-down-tray" size="sm" /> Backup &amp; restore
+            </RouterLink>
             <a
               href="https://gilangirfan21.github.io/superapp/"
               class="flex items-center gap-2 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-100 dark:text-white dark:hover:bg-slate-800"
